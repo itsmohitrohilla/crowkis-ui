@@ -258,7 +258,7 @@ const INSTALLS: Install[] = [
     mark: <LinuxMark />,
     steps: [
       { cmd: "brew install crowkis/tap/crowkis", note: "with Homebrew" },
-      { cmd: "curl -fsSL https://get.crowkis.io/crowkis-linux.sh | sh", note: "or, no Homebrew" },
+      { cmd: "curl -fsSL https://get.crowkis.com/crowkis-linux.sh | sh", note: "or, no Homebrew" },
     ],
   },
   {
