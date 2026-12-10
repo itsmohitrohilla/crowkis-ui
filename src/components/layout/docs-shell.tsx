@@ -10,8 +10,19 @@ const DOC_NAV: { group: string; items: [string, string][] }[] = [
     group: "Getting started",
     items: [
       ["Overview", "/docs"],
+      ["What is Crowkis", "/docs/what-is-crowkis"],
       ["Quickstart", "/docs/quickstart"],
-      ["Docker deployment", "/docs/docker"],
+      ["Docker", "/docs/docker"],
+      ["Upgrading from 0.5.1", "/docs/upgrading"],
+    ],
+  },
+  {
+    group: "Using Crowkis",
+    items: [
+      ["Python SDK", "/docs/sdk-python"],
+      ["Node.js / TypeScript SDK", "/docs/sdk-node"],
+      ["LangChain and frameworks", "/docs/frameworks"],
+      ["Dashboard and metrics", "/docs/dashboard"],
     ],
   },
   {
@@ -19,15 +30,9 @@ const DOC_NAV: { group: string; items: [string, string][] }[] = [
     items: [
       ["Commands", "/docs/commands"],
       ["Configuration", "/docs/configuration"],
-      ["Security model", "/docs/security"],
-    ],
-  },
-  {
-    group: "SDKs & integrations",
-    items: [
-      ["Python", "/docs/sdk-python"],
-      ["Node.js / TypeScript", "/docs/sdk-node"],
-      ["LangChain, LangGraph & Shell", "/docs/frameworks"],
+      ["Security and privacy", "/docs/security"],
+      ["Editions and licence", "/docs/editions"],
+      ["Questions and answers", "/docs/faq"],
     ],
   },
 ];

@@ -32,7 +32,7 @@ export const positioningClaims: ClaimBlock[] = [
   },
   {
     title: "Enterprise-safe control plane",
-    body: "Security controls include RBAC, API keys, tenant isolation, PII handling paths, and compliance reporting surfaces.",
+    body: "Security controls include a write token, tenant isolation, PII scrubbing before storage, and a tamper-evident audit trail.",
     source: "crowkis/README.md",
     confidence: "high",
     tone: "claim-safe",

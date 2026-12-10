@@ -8,86 +8,82 @@ import { DemoLink } from "@/components/marketing/demo-link";
 export const metadata: Metadata = {
   title: "Enterprise",
   description:
-    "Crowkis is free to run. Enterprise is the layer that turns the cache into leverage, unlimited scale, compliance you can pass an audit with, smart provider routing, and a human on call. No checkout, a conversation.",
+    "Crowkis Community is free to run. Enterprise adds unlimited tenants and answers, the LLM gateway, per-key budgets and compliance reports. No checkout, a conversation.",
+  alternates: { canonical: "/enterprise" },
 };
 
 const VALUE = [
   {
     n: "01",
     title: "It saves money first",
-    body: "The repeated half of your LLM bill stops being billed, and Enterprise compounds it: the Provider Arbitrage Router sends each query to the cheapest model that still clears your quality bar, and per-key budgets stop runaway spend before the invoice does.",
+    body: "Repeated questions stop being billed, and Enterprise adds to it: the LLM gateway sends simple questions to the cheapest capable model you configured, and per-key budgets stop runaway spend before the invoice does.",
   },
   {
     n: "02",
     title: "Then it frees your time",
-    body: "Model upgrades stop cold-starting your cache. Per-team budgets stop being a monthly firefight. The Auto-Tuner keeps the cache sharp on its own. It becomes the part of the stack you stop thinking about, which is the whole point of infrastructure.",
+    body: "Canary and migration workflows make a model upgrade a planned step. Per-key budgets stop being a monthly firefight. Chargeback and FinOps reports show which tenant spent what. It becomes the part of the stack you stop thinking about, which is the whole point of infrastructure.",
   },
   {
     n: "03",
     title: "Then it de-risks you",
-    body: "Compliance modes, SSO, a tamper-evident audit trail, and a privacy vault are the boxes security and legal need ticked before AI ships. Enterprise turns 'is it compliant?' into a config flag and an exportable report.",
+    body: "A tamper-evident audit trail, audit and recorder exports, and SOC 2 / HIPAA / GDPR reports give security and legal the evidence they ask for before AI ships. Crowkis is built to SOC 2, ISO 27001, HIPAA and GDPR controls; it is not certified.",
   },
 ];
 
 const FEATURES: [string, string][] = [
-  ["Unlimited scale", "Tenant and entry ceilings removed, growth is a license, not a re-architecture."],
-  ["Virtual API keys + budgets", "One key per app/team/customer, each with hard dollar and TPM/RPM walls."],
-  ["Crowkis Replay", "Replay your real traffic through the cache and see exact hit rate and savings, on the call, before you commit."],
-  ["Provider Arbitrage Router", "Route each query to the cheapest model that clears your quality bar for its intent."],
-  ["Cross-Provider Cache Bridge", "Answers cached on one provider serve equivalent traffic on another, switch vendors without losing warm cache."],
-  ["Compliance modes", "HIPAA · SOC2 · GDPR-EU · FedRAMP presets for retention, PII handling, and audit behaviour."],
-  ["SSO / SAML / OIDC", "Your identity provider owns who can touch the control plane."],
-  ["Tamper-evident audit + export", "sha256-chained audit log, attestation with a CI-friendly verdict, JSONL evidence export."],
-  ["Auto-Tuner · Privacy Vault · Live Edit", "Self-optimizing thresholds, stricter handling for sensitive entries, and in-place correction of a cached answer, audited."],
-  ["Priority support", "A human, fast, and a standing offer to get on a call."],
+  ["Unlimited scale", "No tenant or cached-answer limit. Growth is a licence, not a re-architecture."],
+  ["Per-key budgets + rate limits", "CBUDGET sets daily and monthly dollar limits with a circuit breaker; CKEYLIMIT sets rate limits per tenant."],
+  ["LLM gateway", "An OpenAI-compatible endpoint with the cache in front: routes across your providers, picks the cheapest capable model for simple questions, and falls back when a provider fails."],
+  ["Model migration and canaries", "Canary and migration workflows for model upgrades, with their state on the dashboard."],
+  ["Reasoning reuse", "CTHINK and CREUSE store a worked derivation once and reuse it when the same question returns with different values."],
+  ["Compliance exports", "sha256-chained audit log, JSONL audit export, recorder export, and SOC 2 / HIPAA / GDPR reports that check the chain."],
+  ["Guardrails, evals, prompt versioning", "CGUARD and COUTCHECK, online evals with CEVAL, and prompt versions with A/B tests in CPROMPT."],
+  ["Pins, tool results, documents, images", "Pinned answers (CPIN), tool-result cache (CTOOLSET, CTOOLGET), document search (CDOC) and image queries."],
+  ["Source-linked purge", "CSOURCE LINK ties answers to a source; CSOURCE PURGE removes every answer linked to it when the source changes."],
+  ["Chargeback, FinOps, insights", "Spend per tenant across the node, and longer metrics history: 3, 6 and 12 months."],
 ];
 
 const COMPARISON: { group: string; rows: [string, string, string][] }[] = [
   {
     group: "Engine & intelligence",
     rows: [
-      ["Full Rust engine, all 7 intelligence systems", "✓", "✓"],
-      ["Multimodal (image + text) cache", "✓", "✓"],
-      ["Reasoning patterns library · Auto-Tuner", ", ", "✓"],
+      ["Meaning-based cache (CSET, CGET, CSIM), freshness and TTL", "✓", "✓"],
+      ["Agent memory and sessions (CMEM*, CSESSION*)", "✓", "✓"],
+      ["Reasoning reuse (CTHINK, CREUSE), near-duplicate folding (CDEDUP)", ", ", "✓"],
+      ["Image queries, document search (CDOC), pinned answers, tool-result cache", ", ", "✓"],
     ],
   },
   {
     group: "Scale & tenancy",
     rows: [
-      ["Tenants", "up to 3", "unlimited"],
-      ["Cache entries", "100K soft cap", "unlimited"],
-      ["Virtual API keys · per-key budgets · rate limits", ", ", "✓"],
+      ["Tenants", "3", "unlimited"],
+      ["Cached answers", "50,000", "unlimited"],
+      ["Per-key budgets (CBUDGET) · rate limits (CKEYLIMIT)", ", ", "✓"],
     ],
   },
   {
     group: "Cost & routing",
     rows: [
-      ["$-saved dashboard · budgets + circuit breaker", "✓", "✓"],
-      ["Crowkis Replay on your own traffic", ", ", "✓"],
-      ["Provider Arbitrage Router · cross-provider bridge", ", ", "✓"],
+      ["Read-only dashboard with saved cost, Prometheus metrics", "✓", "✓"],
+      ["crowkis replay on your own request logs", "✓", "✓"],
+      ["LLM gateway · model migration and canaries", ", ", "✓"],
+      ["Chargeback, FinOps and insights", ", ", "✓"],
     ],
   },
   {
     group: "Security & compliance",
     rows: [
-      ["Anti-poisoning, tenant isolation, PII scrubbing", "✓", "✓"],
-      ["SSO / SAML / OIDC · persistent audit export", ", ", "✓"],
-      ["Compliance modes (HIPAA · SOC2 · GDPR-EU · FedRAMP)", ", ", "✓"],
-    ],
-  },
-  {
-    group: "Support",
-    rows: [
-      ["Community channels", "✓", "✓"],
-      ["Priority support with a human", ", ", "✓"],
+      ["Anti-poisoning, tenant isolation, PII redaction and erasure", "✓", "✓"],
+      ["Guardrails (CGUARD, COUTCHECK)", ", ", "✓"],
+      ["Audit and recorder export · SOC 2 / HIPAA / GDPR reports", ", ", "✓"],
     ],
   },
 ];
 
 const STEPS = [
-  ["Run it free", "Pull the image and put Community edition in production. Full engine, no license, no sign-up. Most teams live here for a long time."],
-  ["Hit a ceiling", "More than 3 tenants, an audit on the horizon, per-customer keys, multi-provider routing, the signals that you've outgrown free."],
-  ["Book a call", "We run Crowkis Replay on a sample of your real traffic, show you the actual savings, and issue a signed license. No meter, no checkout, a conversation."],
+  ["Run it free", "Pull the image and put Community edition in production. Full cache engine, no licence, no sign-up. Most teams live here for a long time."],
+  ["Hit a ceiling", "More than 3 tenants or 50,000 cached answers, an audit on the horizon, per-key budgets, a gateway across providers: the signals that you've outgrown free."],
+  ["Book a call", "We run crowkis replay on a sample of your real traffic, show you the hit rate and savings, and set you up with a signed licence for the Enterprise image. No meter, no checkout, a conversation."],
 ];
 
 export default function EnterprisePage() {
@@ -107,10 +103,10 @@ export default function EnterprisePage() {
               .
             </h1>
             <p className="responsive-subtitle mt-5 max-w-xl">
-              Crowkis Community is genuinely free, the full engine, real production use. Enterprise
-              is the layer that turns the cache into leverage: unlimited scale, compliance you can
-              pass an audit with, routing that picks the cheapest model that still clears your bar,
-              and a human on call. It&apos;s not a checkout, it&apos;s a conversation.
+              Crowkis Community is genuinely free, the full cache engine, real production use.
+              Enterprise adds what larger teams need: unlimited tenants and cached answers, an LLM
+              gateway with per-key budgets, and compliance reports built to SOC 2, ISO 27001, HIPAA
+              and GDPR controls. It&apos;s not a checkout, it&apos;s a conversation.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <DemoLink where="enterprise-hero" className="btn-primary">
@@ -121,7 +117,7 @@ export default function EnterprisePage() {
               </Link>
             </div>
             <p className="mt-5 font-mono text-xs text-ink-faint">
-              one signed image · a license file flips the tier at boot · nothing phones home
+              public image is free · Enterprise is a separate licensed image · nothing phones home
             </p>
           </div>
           <div className="hidden md:block">
@@ -154,12 +150,12 @@ export default function EnterprisePage() {
       {/* what enterprise unlocks */}
       <section className="border-y-2 border-ink bg-roost py-16 text-stone-200 md:py-20">
         <div className="section">
-          <p className="eyebrow">What Enterprise unlocks</p>
+          <p className="eyebrow">What Enterprise adds</p>
           <h2 className="responsive-title mt-4 max-w-2xl !text-stone-50">
             The features that earn their keep.
           </h2>
           <p className="mt-4 max-w-2xl text-stone-400">
-            Every one of these is built and in the binary today, the license file just turns it on.
+            Every one of these is built and ships in the Enterprise image today. On the free image these commands answer ERR ENTERPRISE.
           </p>
           <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-roost-line bg-roost-line sm:grid-cols-2">
             {FEATURES.map(([name, why]) => (
@@ -198,7 +194,7 @@ export default function EnterprisePage() {
           </div>
         </div>
         <p className="mt-6 text-center font-mono text-xs text-ink-faint">
-          Free is not a trial. Run it forever, Enterprise is for when you outgrow it.
+          Free is not a trial. At its limits, new writes are refused with a message and nothing is deleted. Enterprise is for when you outgrow it.
         </p>
       </section>
 
@@ -228,8 +224,8 @@ export default function EnterprisePage() {
             Put Crowkis in the stack. Watch the bill, and your week, get lighter.
           </h2>
           <p className="max-w-lg text-sm text-ink-soft">
-            We&apos;ll run your own traffic through Crowkis Replay on a 30-minute call and show you
-            the savings before you spend anything.
+            We&apos;ll run your own traffic through crowkis replay on a call and show you the savings
+            before you spend anything.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <DemoLink where="enterprise-footer" className="btn-primary">

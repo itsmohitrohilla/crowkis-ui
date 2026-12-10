@@ -72,9 +72,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <RatingWidget />
       {gameOpen ? <CrowShooter onClose={() => setGameOpen(false)} /> : <VisitNudge onPlay={() => setGameOpen(true)} />}
       <div className="border-b-2 border-ink bg-crow px-4 py-2 text-center font-mono text-[11px] font-medium tracking-wide text-stone-50 sm:text-xs">
-        One signed binary. Every feature compiled in. Free to run.{" "}
-        <Link href="/docker" className="underline underline-offset-2 hover:no-underline">
-          Install Crowkis →
+        Crowkis 0.5.2 is out. Free to run on your own machines.{" "}
+        <Link href="/docs/quickstart" className="underline underline-offset-2 hover:no-underline">
+          Start in 5 minutes →
         </Link>
       </div>
       <header className="sticky top-0 z-40 border-b-2 border-ink bg-paper/90 backdrop-blur-md">

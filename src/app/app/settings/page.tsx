@@ -1,6 +1,5 @@
 export default function SettingsPage() {
   const items = [
-    "CROWKIS_ADMIN_KEY configured",
     "CROWKIS_AUTH_TOKEN configured",
     "Management auth required on non-loopback deployments",
     "PII previews disabled in logs by default",

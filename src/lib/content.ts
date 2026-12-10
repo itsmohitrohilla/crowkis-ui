@@ -30,7 +30,7 @@ export const uspCards = [
   },
   {
     title: "Enterprise-safe control plane",
-    body: "PII scrubbing, RBAC, API keys, tenant isolation, and compliance reporting built in.",
+    body: "PII scrubbing before storage, tenant isolation, one token for writes, and a tamper-evident audit trail.",
   },
 ];
 

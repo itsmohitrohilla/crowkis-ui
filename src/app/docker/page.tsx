@@ -10,20 +10,18 @@ import { InstallPicker, type Install } from "@/components/marketing/install-pick
 export const metadata: Metadata = {
   title: "Usage, Get Crowkis running",
   description:
-    "Every way to use Crowkis: the official Docker image, the Python and Node SDKs, the CLI, and signed desktop/server downloads for macOS, Windows, and Linux. Free Community edition, no license required.",
+    "Run Crowkis 0.5.2 from the official Docker image, built for Intel/AMD and ARM, and reach it from Python, Node or the CLI. Free Community edition, no key needed.",
+  alternates: { canonical: "/docker" },
 };
 
 const DOCKER_HUB = "https://hub.docker.com/r/crowkis/crowkis";
 
 const ENV_VARS: [string, string, string][] = [
-  ["CROWKIS_ADMIN_KEY", "change-me-admin-key", "Auth key for the management API and dashboard metrics."],
-  ["CROWKIS_AUTH_TOKEN", "change-me-resp-grpc-token", "Bearer token required for RESP and gRPC traffic."],
-  ["CROWKIS_BIND_ADDR", "127.0.0.1", "Published-port bind address. Keep localhost until you mean it."],
-  ["CROWKIS_MEMORY_LIMIT", "512m", "Runtime memory ceiling for the cache process."],
-  ["CROWKIS_BLOCK_CACHE_BYTES", "64m", "Block cache capacity for hot SSTable reads."],
-  ["CROWKIS_MAX_CONNECTIONS", "10000", "Concurrent connection ceiling."],
-  ["CROWKIS_LOG_QUERY_PREVIEWS", "0", "Keeps prompt text out of logs. On by default, on purpose."],
-  ["CROWKIS_LICENSE_PATH", "/etc/crowkis/license.json", "Enterprise license file. Absent = Community edition, free."],
+  ["CROWKIS_AUTH_TOKEN", "unset", "The one secret. The cache port, gRPC, the LLM gateway and every management write need it. Unset, every HTTP write is refused."],
+  ["CROWKIS_PROTECTED_MODE", "on", "off accepts clients without a token. Only for ports published on 127.0.0.1."],
+  ["CROWKIS_MANAGEMENT_BIND_HOST", "127.0.0.1", "0.0.0.0 makes the dashboard reachable through -p. Without it, port 6384 answers only inside the container."],
+  ["CROWKIS_MANAGEMENT_ALLOWED_HOSTS", "unset", "Names the dashboard is served under, such as crowkis.yourco.com. Names only, comma-separated."],
+  ["CROWKIS_EMBED_MODEL", "bundled", "Use your own ONNX embedding model instead of the bundled one."],
 ];
 
 const HARDENING: [string, string][] = [
@@ -33,44 +31,48 @@ const HARDENING: [string, string][] = [
   ["Non-root user", "Built into the image, not something you have to remember to configure."],
   ["pids_limit: 512", "Fork bombs hit a wall."],
   ["Localhost-only ports", "Published to 127.0.0.1 by default. Going public is an explicit choice."],
-  ["HEALTHCHECK built in", "/health endpoint wired into the image, so orchestrators see real readiness."],
-  ["Binary-only image", "One stripped Rust binary, a non-root user, /data. No shell tooling, no package manager, no supply chain."],
+  ["HEALTHCHECK built in", "The image probes /livez on port 6386 every 10 seconds, so docker ps shows (healthy) once it is up."],
+  ["Binary only, no source", "One stripped Rust binary and its two bundled models on a slim Debian base, running as user 999."],
 ];
 
 const PORTS: [string, string, string, string][] = [
-  ["6379", "RESP3", "Redis wire protocol, crowkis cli or any Redis client.", "#d62221"],
-  ["6380", "HTTP", "Dashboard + management REST API + /health.", "#f59e0b"],
-  ["6381", "gRPC", "h2c, Get / Set / GetStream / Stats / Invalidate.", "#14b8a6"],
+  ["6383", "RESP3", "The cache. Any Redis client, crowkis cli or the Crowkis SDKs.", "#d62221"],
+  ["6384", "HTTP", "Dashboard + management API. Read-only without the token; loopback inside the container unless CROWKIS_MANAGEMENT_BIND_HOST=0.0.0.0.", "#f59e0b"],
+  ["6385", "gRPC", "Plain h2c. Put TLS in front of it before other machines reach it.", "#14b8a6"],
+  ["6386", "Probes", "Health probes /livez and /readyz, for Docker, Kubernetes and monitoring.", "#5FA04E"],
 ];
 
 const RUN_CMD = `docker run -d --name crowkis \\
-  -p 127.0.0.1:6379:6379 \\
-  -p 127.0.0.1:6380:6380 \\
-  -p 127.0.0.1:6381:6381 \\
+  -p 127.0.0.1:6383:6383 \\
+  -p 127.0.0.1:6384:6384 \\
+  -e CROWKIS_PROTECTED_MODE=off \\
+  -e CROWKIS_MANAGEMENT_BIND_HOST=0.0.0.0 \\
   -v crowkis-data:/data \\
   crowkis/crowkis:latest`;
 
 const COMPOSE_SNIPPET = `services:
   crowkis:
-    image: crowkis/crowkis:latest
+    image: crowkis/crowkis:0.5.2
     container_name: crowkis
+    restart: unless-stopped
     ports:
-      - "127.0.0.1:6379:6379"   # RESP3
-      - "127.0.0.1:6380:6380"   # dashboard + REST
-      - "127.0.0.1:6381:6381"   # gRPC
+      - "127.0.0.1:6383:6383"   # cache
+      - "127.0.0.1:6384:6384"   # dashboard + management API
+    environment:
+      CROWKIS_AUTH_TOKEN: \${CROWKIS_AUTH_TOKEN:?set CROWKIS_AUTH_TOKEN in .env}
+      CROWKIS_MANAGEMENT_BIND_HOST: "0.0.0.0"
     volumes:
       - crowkis-data:/data
-      # - ./license.json:/etc/crowkis/license.json:ro   # Enterprise
-    environment:
-      CROWKIS_ADMIN_KEY: change-me-admin-key
-      CROWKIS_AUTH_TOKEN: change-me-resp-grpc-token
-      CROWKIS_MEMORY_LIMIT: 512m
+    mem_limit: 2g
     read_only: true
-    tmpfs: [/tmp]
-    cap_drop: [ALL]
-    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     pids_limit: 512
-    restart: unless-stopped
+    stop_grace_period: 30s
 
 volumes:
   crowkis-data:`;
@@ -84,7 +86,7 @@ function QuickstartTerminal() {
           <i className="h-2.5 w-2.5 rounded-full bg-crow" />
           <i className="h-2.5 w-2.5 rounded-full bg-stone-600" />
           <i className="h-2.5 w-2.5 rounded-full bg-stone-600" />
-          <span className="ml-2">quickstart, ~60s to a cache hit</span>
+          <span className="ml-2">quickstart</span>
         </span>
         <CopyButton text={`docker pull crowkis/crowkis:latest\n${RUN_CMD}`} />
       </div>
@@ -94,20 +96,24 @@ function QuickstartTerminal() {
           <span className="tok-cmd">docker pull crowkis/crowkis:latest</span>
           {"\n"}
           <span className="tok-ok">✓ pulled</span>
-          <span className="tok-dim"> · signed · linux/amd64 · linux/arm64</span>
+          <span className="tok-dim"> · 0.5.2 · linux/amd64 · linux/arm64</span>
           {"\n\n"}
           <span className="tok-dim">$ </span>
-          <span className="tok-cmd">docker run -d -p 6379:6379 -p 6380:6380 \</span>
+          <span className="tok-cmd">docker run -d --name crowkis \</span>
           {"\n    "}
-          <span className="tok-cmd">-v crowkis-data:/data crowkis/crowkis</span>
+          <span className="tok-cmd">-p 127.0.0.1:6383:6383 -p 127.0.0.1:6384:6384 \</span>
+          {"\n    "}
+          <span className="tok-cmd">-e CROWKIS_PROTECTED_MODE=off -e CROWKIS_MANAGEMENT_BIND_HOST=0.0.0.0 \</span>
+          {"\n    "}
+          <span className="tok-cmd">-v crowkis-data:/data crowkis/crowkis:latest</span>
           {"\n"}
           <span className="tok-ok">✓ crowkis up</span>
-          <span className="tok-dim"> · RESP :6379 · dashboard :6380</span>
+          <span className="tok-dim"> · cache :6383 · dashboard :6384</span>
           {"\n\n"}
           <span className="tok-dim">$ </span>
-          <span className="tok-cmd">curl 127.0.0.1:6380/health</span>
+          <span className="tok-cmd">curl 127.0.0.1:6384/health</span>
           {"\n"}
-          <span className="tok-str">{`{ "status": "ok", "admin_auth": "enabled" }`}</span>
+          <span className="tok-str">{`{"status":"ok","uptime_secs":25,"version":"0.5.2"}`}</span>
           {"\n"}
           <span className="tok-key">▮</span>
         </code>
@@ -198,8 +204,8 @@ const WAYS: Way[] = [
     name: "Node.js",
     tint: "#5FA04E",
     mark: <NodeMark />,
-    cmd: "npm install crowkis",
-    blurb: "Typed client with retry/backoff and a CachedOpenAI wrapper for TS and JS.",
+    cmd: "npm install @crowkis/client",
+    blurb: "Typed client with retry/backoff for TS and JS.",
     href: "/docs/sdk-node",
     cta: "Node guide",
   },
@@ -243,33 +249,32 @@ function LinuxMark() {
   );
 }
 
+const DOCKER_RUN = "docker run -d --name crowkis -p 127.0.0.1:6383:6383 -p 127.0.0.1:6384:6384 -e CROWKIS_PROTECTED_MODE=off -e CROWKIS_MANAGEMENT_BIND_HOST=0.0.0.0 -v crowkis-data:/data crowkis/crowkis:latest";
+
 const INSTALLS: Install[] = [
   {
     os: "macOS",
-    method: "Homebrew",
+    method: "Docker Desktop",
     tint: "#16130e",
     mark: <AppleMark />,
-    steps: [{ cmd: "brew install crowkis/tap/crowkis" }],
+    hint: "Homebrew install coming later",
+    steps: [{ cmd: DOCKER_RUN, note: "in Terminal, with Docker Desktop running" }],
   },
   {
     os: "Linux",
-    method: "Homebrew or script",
+    method: "Docker Engine",
     tint: "#26282c",
     mark: <LinuxMark />,
-    steps: [
-      { cmd: "brew install crowkis/tap/crowkis", note: "with Homebrew" },
-      { cmd: "curl -fsSL https://get.crowkis.com/crowkis-linux.sh | sh", note: "or, no Homebrew" },
-    ],
+    hint: "native install coming later",
+    steps: [{ cmd: DOCKER_RUN }],
   },
   {
     os: "Windows",
-    method: "Scoop",
+    method: "Docker Desktop",
     tint: "#0078D6",
     mark: <WindowsMark />,
-    steps: [
-      { cmd: "scoop bucket add crowkis https://github.com/crowkis/scoop-bucket" },
-      { cmd: "scoop install crowkis" },
-    ],
+    hint: "native install coming later",
+    steps: [{ cmd: DOCKER_RUN, note: "in PowerShell, with Docker Desktop running" }],
   },
   {
     os: "Docker",
@@ -277,7 +282,7 @@ const INSTALLS: Install[] = [
     tint: "#2496ED",
     mark: <DockerMark />,
     hint: "works today · no setup",
-    steps: [{ cmd: "docker run -d -p 6383:6383 -p 6384:6384 crowkis/crowkis" }],
+    steps: [{ cmd: DOCKER_RUN }],
   },
 ];
 
@@ -307,7 +312,7 @@ export default function DockerPage() {
             <h1 className="responsive-title mt-6">
               One image.
               <br />
-              Every feature.
+              Free to run.
               <br />
               <span className="relative inline-block">
                 Hardened.
@@ -315,9 +320,9 @@ export default function DockerPage() {
               </span>
             </h1>
             <p className="responsive-subtitle mt-5 max-w-md">
-              A single hardened Docker image with the whole engine compiled in. Pull it, run it, and
-              free Community edition is live at full power, a license file flips it to Enterprise at
-              boot.
+              A single hardened Docker image for Intel/AMD and ARM. Pull it, run it, and the free
+              Community edition is live with no key: up to 3 tenants and 50,000 cached answers.
+              Enterprise is a separate licensed image.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <a href="#ways" className="btn-primary">
@@ -336,8 +341,8 @@ export default function DockerPage() {
 
       {/* ports */}
       <section className="section py-12 md:py-16">
-        <p className="eyebrow">Three ports, three surfaces</p>
-        <div className="mt-5 grid items-stretch gap-4 md:grid-cols-3">
+        <p className="eyebrow">Four ports, four surfaces</p>
+        <div className="mt-5 grid items-stretch gap-4 md:grid-cols-2 lg:grid-cols-4">
           {PORTS.map(([port, proto, desc, color]) => (
             <TiltCard key={port} className="h-full p-5" max={6}>
               <div className="flex items-center gap-2">
@@ -375,11 +380,11 @@ export default function DockerPage() {
         <div className="section">
           <Reveal>
             <div className="max-w-2xl">
-              <p className="eyebrow">One command per platform</p>
+              <p className="eyebrow">One command, any platform</p>
               <h2 className="responsive-title mt-3">Install Crowkis.</h2>
               <p className="responsive-subtitle mt-4">
-                Native installs through the package manager you already use, or the Docker image,
-                which works today with no setup. Same engine either way.
+                Today Crowkis installs as one Docker image on macOS, Linux and Windows. Homebrew and
+                other native installers come later. Same engine either way.
               </p>
             </div>
           </Reveal>
@@ -387,8 +392,7 @@ export default function DockerPage() {
             <InstallPicker installs={INSTALLS} />
           </div>
           <p className="mt-6 font-mono text-xs text-ink-faint">
-            Every build is signed, with checksums published alongside the release. Latest stable ·
-            macOS · Linux · Windows · Docker.
+            Latest stable · macOS · Linux · Windows · Docker.
           </p>
         </div>
       </section>
@@ -402,10 +406,15 @@ export default function DockerPage() {
             <p className="responsive-subtitle mt-4">
               One <code className="inline">docker run</code> for a quick spin, or the hardened
               compose file for the real thing. Ports publish to localhost only, going public is an
-              explicit choice, never a default you discover.
+              explicit choice, never a default you discover. The compose file reads its token from a{" "}
+              <code className="inline">.env</code> file next to it; the{" "}
+              <Link href="/docs/docker#compose" className="font-semibold text-crow underline underline-offset-2">
+                Docker guide
+              </Link>{" "}
+              shows how to make one.
             </p>
             <div className="mt-5">
-              <CommandCard command="docker pull crowkis/crowkis:latest" note="Docker Hub & GHCR · signed releases" />
+              <CommandCard command="docker pull crowkis/crowkis:latest" note="Docker Hub · tags 0.5.2, 0.5, latest · Intel/AMD and ARM" />
             </div>
           </Reveal>
           <Reveal delay={0.1}>
@@ -432,21 +441,23 @@ export default function DockerPage() {
         <div className="grid gap-5 md:grid-cols-3">
           <StepCard n="2" title="Verify it's healthy">
             <p className="text-sm leading-relaxed text-ink-soft">
-              Ask the container itself, the health endpoint reports status and whether admin auth
-              is active.
+              Ask the container itself. The health endpoint reports its status and version.
             </p>
-            <CommandCard command="curl 127.0.0.1:6380/health" note='expect "admin_auth": "enabled"' />
+            <CommandCard command="curl 127.0.0.1:6384/health" note='expect "status":"ok" and "version":"0.5.2"' />
           </StepCard>
           <StepCard n="3" title="Prove the auth boundary">
             <p className="text-sm leading-relaxed text-ink-soft">
-              Don&apos;t trust it, test it. Unauthenticated management reads must bounce when auth
-              is on.
+              Don&apos;t trust it, test it. The dashboard and read APIs are open on port 6384, so
+              keep it private. Every management write needs the token.
             </p>
-            <CommandCard command="curl -i 127.0.0.1:6380/api/metrics" note="rejected without a key" />
+            <CommandCard
+              command={`curl -i -X POST 127.0.0.1:6384/api/v1/invalidate -H 'content-type: application/json' -d '{}'`}
+              note="401 Unauthorized without CROWKIS_AUTH_TOKEN"
+            />
           </StepCard>
           <StepCard n="4" title="Talk to it">
             <p className="text-sm leading-relaxed text-ink-soft">
-              The binary ships the REPL, or point any Redis client at 6379 and watch the dashboard.
+              The binary ships the REPL, or point any Redis client at 6383 and watch the dashboard.
             </p>
             <CommandCard command="docker exec -it crowkis crowkis cli" note="built-in REPL" />
           </StepCard>
@@ -520,8 +531,9 @@ export default function DockerPage() {
           <div className="card-quiet mt-6 border-l-4 !border-l-crow p-5">
             <p className="text-sm text-ink-soft">
               <span className="font-semibold text-ink">Local experiments only:</span>{" "}
-              <code className="inline">CROWKIS_ALLOW_UNAUTHENTICATED_ADMIN=1</code> disables the
-              management auth gate. Never set it on anything with a public interface.
+              <code className="inline">CROWKIS_PROTECTED_MODE=off</code> lets clients in without a
+              token. Use it only when the ports are published on 127.0.0.1, never on a port other
+              machines can reach.
             </p>
           </div>
         </Reveal>
@@ -534,8 +546,8 @@ export default function DockerPage() {
             <h2 className="font-display text-2xl font-bold">Day-2 commands</h2>
             <div className="mt-5 space-y-3">
               <CommandCard
-                command="docker pull crowkis/crowkis:latest && docker compose up -d"
-                note="the entire upgrade path, binary swap, stable on-disk format, no migrations"
+                command="docker compose pull && docker compose up -d"
+                note="after you change the image tag: upgrade in place, your data stays in the volume · from 0.5.1, read /docs/upgrading first"
               />
               <CommandCard command="docker compose down" note="stop, keep data" />
               <CommandCard command="docker compose down -v" note="stop and remove the data volume" />
@@ -546,8 +558,8 @@ export default function DockerPage() {
             <div className="mt-5 grid gap-3">
               {[
                 ["Quickstart", "First commands against a running instance.", "/docs/quickstart"],
-                ["Configuration", "Every environment variable, explained.", "/docs/configuration"],
-                ["Enterprise", "Community is free. Enterprise unlocks with a license file.", "/enterprise"],
+                ["Docker guide", "Tokens, Compose, backups, memory, health checks and Kubernetes.", "/docs/docker"],
+                ["Enterprise", "Community is free. Enterprise is a separate licensed image: talk to us.", "/enterprise"],
               ].map(([title, desc, href]) => (
                 <Link key={href} href={href} className="card-quiet group p-5 transition-colors hover:border-ink">
                   <p className="font-display font-bold">

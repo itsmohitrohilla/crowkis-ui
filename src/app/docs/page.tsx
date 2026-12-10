@@ -2,60 +2,79 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { CommandCard } from "@/components/ui/code-tabs";
 
+const TITLE = "Crowkis docs: run it, use it, ship it";
+const DESCRIPTION =
+  "Start here: what Crowkis is, a five-minute quickstart, the Python and Node SDKs, and the reference for commands, configuration, security and editions.";
+
 export const metadata: Metadata = {
-  title: "Docs",
-  description:
-    "Crowkis documentation, quickstart, the command reference, configuration, security, and the SDKs. Everything you need to run and build on the cache.",
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/docs" },
+  openGraph: { title: `${TITLE} | Crowkis docs`, description: DESCRIPTION, url: "/docs", type: "article" },
+  keywords: [
+    "Crowkis documentation",
+    "semantic cache for LLM",
+    "LLM cache quickstart",
+    "Redis compatible semantic cache",
+    "self-hosted LLM cache Docker",
+    "cache LLM answers Python",
+  ],
 };
 
 const PATHS = [
   {
     badge: "5 min",
-    title: "I just want it running",
-    body: "Pull the image, fire your first commands, watch a cache hit in the dashboard.",
+    title: "Just run it",
+    body: "Start one Docker container, store an answer, and see a reworded question find it.",
     href: "/docs/quickstart",
     cta: "Start the quickstart",
   },
   {
-    badge: "ship it",
-    title: "I'm deploying to production",
-    body: "The hardened Docker setup, health checks, the auth boundary, and day-2 ops.",
-    href: "/docs/docker",
-    cta: "Docker deployment",
+    badge: "build",
+    title: "Put it in my app",
+    body: "Ask Crowkis before you call your model, from Python, Node or any Redis client.",
+    href: "/docs/sdk-python",
+    cta: "Use the Python SDK",
   },
   {
-    badge: "build",
-    title: "I'm wiring it into my app",
-    body: "Drop-in SDKs for Python and Node.",
-    href: "/docs/sdk-python",
-    cta: "Browse the SDKs",
+    badge: "ship it",
+    title: "Run it in production",
+    body: "Set a token, keep the data volume, watch the health probes and the dashboard.",
+    href: "/docs/docker",
+    cta: "Read the Docker guide",
   },
 ];
 
 const SECTIONS = [
   {
     group: "Getting started",
-    blurb: "From zero to a cache hit.",
+    blurb: "From nothing to your first cache hit.",
     items: [
-      ["Quickstart", "Pull, run, first hit, about five minutes.", "/docs/quickstart"],
-      ["Docker deployment", "The hardened, production-shaped way to run it.", "/docs/docker"],
+      ["What is Crowkis", "The problem it solves and how matching by meaning works.", "/docs/what-is-crowkis"],
+      ["Quickstart", "Run it, store an answer, get a hit.", "/docs/quickstart"],
+      ["Docker", "Ports, volumes, the token and running it for real.", "/docs/docker"],
+      ["Upgrading from 0.5.1", "What changed and how your cached answers move.", "/docs/upgrading"],
+    ],
+  },
+  {
+    group: "Using Crowkis",
+    blurb: "Call it from your code and see what it does.",
+    items: [
+      ["Python SDK", "pip install crowkis, then cache any model call.", "/docs/sdk-python"],
+      ["Node SDK", "npm install @crowkis/client, for Node and TypeScript.", "/docs/sdk-node"],
+      ["LangChain and frameworks", "Put Crowkis in front of the frameworks you already use.", "/docs/frameworks"],
+      ["Dashboard and metrics", "Hits, savings and blocks per tenant and model, plus Prometheus.", "/docs/dashboard"],
     ],
   },
   {
     group: "Reference",
-    blurb: "Every command, knob, and gate.",
+    blurb: "Look things up.",
     items: [
-      ["Commands", "The C* semantic family plus the Redis commands it speaks.", "/docs/commands"],
-      ["Configuration", "Every environment variable, explained, with defaults.", "/docs/configuration"],
-      ["Security model", "Auth per surface, tenant isolation, the trust pipeline.", "/docs/security"],
-    ],
-  },
-  {
-    group: "SDKs & integrations",
-    blurb: "Talk to Crowkis from your stack.",
-    items: [
-      ["Python SDK", "Sync + async, get_or_compute, streaming, multimodal.", "/docs/sdk-python"],
-      ["Node.js / TypeScript", "Typed client, retry/backoff, CachedOpenAI wrapper.", "/docs/sdk-node"],
+      ["Commands", "Every cache, memory and key-value command, with replies.", "/docs/commands"],
+      ["Configuration", "Every environment variable and its default.", "/docs/configuration"],
+      ["Security and privacy", "The token, tenant separation, redaction and write checks.", "/docs/security"],
+      ["Editions and licence", "What Free includes, its limits, and what Enterprise adds.", "/docs/editions"],
+      ["Questions and answers", "Short answers to what people ask most.", "/docs/faq"],
     ],
   },
 ];
@@ -66,22 +85,27 @@ export default function DocsHome() {
       {/* hero */}
       <header className="border-b-2 border-ink pb-8">
         <p className="eyebrow">Documentation</p>
-        <h1 className="responsive-title mt-3">Run Crowkis. Build on it. In that order.</h1>
+        <h1 className="responsive-title mt-3">Crowkis documentation</h1>
         <p className="responsive-subtitle mt-4">
-          Everything is here, but you only need a little of it to start. Pick the path that matches
-          what you&apos;re doing, or jump straight to the section you need from the sidebar.
+          Crowkis is a cache for LLM apps and AI agents: when a new question means the same as one
+          your model already answered, it returns the stored answer, so you do not pay the model
+          twice. New here? Read{" "}
+          <Link href="/docs/what-is-crowkis" className="font-semibold text-crow underline underline-offset-2">
+            what Crowkis is
+          </Link>
+          , then pick a path below.
         </p>
         <div className="mt-6 max-w-xl">
           <CommandCard
             command="docker pull crowkis/crowkis:latest"
-            note="then the quickstart, first cache hit in about five minutes"
+            note="then follow the quickstart to your first cache hit"
           />
         </div>
       </header>
 
       {/* pick a path */}
       <section className="mt-10">
-        <h2 className="font-display text-lg font-bold">Start where you are</h2>
+        <h2 className="font-display text-lg font-bold">Pick a path</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {PATHS.map((p) => (
             <Link key={p.href} href={p.href} className="group block h-full">
@@ -131,17 +155,18 @@ export default function DocsHome() {
       <section className="mt-12 rounded-xl border-2 border-ink bg-paper-deep p-6">
         <p className="font-display text-lg font-bold">Stuck, or something missing?</p>
         <p className="mt-1 text-sm text-ink-soft">
-          The FAQ covers the common questions, and the inbox is open for the rest.
+          The questions and answers page covers what people ask most, and the inbox is open for
+          the rest.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link href="/faq" className="btn-secondary !py-2 text-sm">
-            Read the FAQ
+          <Link href="/docs/faq" className="btn-secondary !py-2 text-sm">
+            Questions and answers
           </Link>
           <a
             href="mailto:mohit.r@tarkova.com,subhraneel@tarkova.com?subject=Crowkis%20docs%20question"
             className="btn-ghost !py-2 text-sm"
           >
-            Email us →
+            Email us
           </a>
         </div>
       </section>

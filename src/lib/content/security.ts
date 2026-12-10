@@ -17,7 +17,7 @@ export const securityClaims: ClaimBlock[] = [
   },
   {
     title: "Access and control",
-    body: "RBAC users, API keys, sessions, and SAML config surface are available in management workflows.",
+    body: "One token, CROWKIS_AUTH_TOKEN, protects every write. The dashboard is read-only and listens on loopback by default.",
     source: "crowkis/README.md",
     confidence: "high",
     tone: "claim-safe",
